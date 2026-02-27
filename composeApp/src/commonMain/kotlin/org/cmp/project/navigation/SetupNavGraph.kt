@@ -29,9 +29,9 @@ import org.cmp.project.catalog.presentation.product_list.ProductListScreenRoot
 import org.cmp.project.catalog.presentation.product_list.ProductListViewModel
 import org.cmp.project.core.presentation.componants.BottomBar
 import org.cmp.project.scan.presentation.ScanAction
-import org.koin.compose.viewmodel.koinViewModel
 import org.cmp.project.scan.presentation.ScanScreenRoot
 import org.cmp.project.scan.presentation.ScanViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SetupNavGraph() {
@@ -88,36 +88,35 @@ fun SetupNavGraph() {
                     )
 
                 }
+            }
+            composable<Route.Cart> {
+                val viewModel = koinViewModel<CartViewModel>()
+                CartScreenRoot(
+                    viewModel = viewModel,
+                    onCheckout = {}
+                )
+            }
 
-                composable<Route.Cart> {
-                    val viewModel = koinViewModel<CartViewModel>()
-                    CartScreenRoot(
-                        viewModel = viewModel,
-                        onCheckout = {}
-                    )
-                }
+            composable<Route.Scan> {
+                val viewModel = koinViewModel<ScanViewModel>()
+                val state by viewModel.state.collectAsStateWithLifecycle()
 
-                composable<Route.Scan> {
-                    val viewModel = koinViewModel<ScanViewModel>()
-                    val state by viewModel.state.collectAsStateWithLifecycle()
-
-                    LaunchedEffect(state.productId) {
-                        state.productId?.let { productId ->
-                            delay(2000)
-                            navController.navigate(Route.ProductDetail(productId)) {
-                                popUpTo(Route.Scan) {
-                                    inclusive = false
-                                }
+                LaunchedEffect(state.productId) {
+                    state.productId?.let { productId ->
+                        delay(2000)
+                        navController.navigate(Route.ProductDetail(productId)) {
+                            popUpTo(Route.Scan) {
+                                inclusive = false
                             }
-                            viewModel.onAction(ScanAction.OnNavigationHandled)
                         }
+                        viewModel.onAction(ScanAction.OnNavigationHandled)
                     }
-
-                    ScanScreenRoot(
-                        viewModel = viewModel,
-                        onBackClick = { navController.navigateUp() }
-                    )
                 }
+
+                ScanScreenRoot(
+                    viewModel = viewModel,
+                    onBackClick = { navController.navigateUp() }
+                )
             }
         }
     }
